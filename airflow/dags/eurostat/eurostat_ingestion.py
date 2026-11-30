@@ -1,5 +1,5 @@
 import csv
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 import requests
@@ -26,6 +26,10 @@ def make_eurostat_dag(dataset: str, schedule: str):
         start_date=datetime(2026, 11, 1, tzinfo=timezone.utc),
         catchup=False,
         tags=["eurostat", "raw"],
+        default_args= {
+            "retries": 3,
+            "retry_delay":timedelta(minutes=5),
+        },
     )
     def eurostat_ingestion():
 

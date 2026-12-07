@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: eurostat
+    schema: raw
+    tables:
+      - name: eurostat_nrg_ind_id
+      - name: eurostat_nrg_cb_pem
+      - name: eurostat_isoc_cicce_use

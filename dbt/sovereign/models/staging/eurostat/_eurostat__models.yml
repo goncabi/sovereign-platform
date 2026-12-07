@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: stg_eurostat__nrg_ind_id
+    description: "Energy import dependency by country, fuel and year (Eurostat nrg_ind_id)."
+    columns:
+      - name: country_code
+        data_tests:
+          - not_null
+      - name: fuel_code
+        data_tests:
+          - not_null
+      - name: year
+        data_tests:
+          - not_null
+      - name: obs_value
+        data_tests:
+          - not_null:
+              config:
+                severity: warn

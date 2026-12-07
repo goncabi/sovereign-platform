@@ -1,0 +1,12 @@
+sovereign:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: thesis-postgres
+      port: 5432
+      dbname: sovereign_db
+      user: "{{ env_var('DBT_USER') }}"
+      password: "{{ env_var('DBT_PASSWORD') }}"
+      schema: staging
+      threads: 2

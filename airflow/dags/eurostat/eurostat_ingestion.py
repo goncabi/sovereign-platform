@@ -65,11 +65,11 @@ def make_eurostat_dag(dataset: str, schedule: str):
             try:
                 with conn.cursor() as cur:
                     cur.execute("CREATE SCHEMA IF NOT EXISTS raw;")
-                    cur.execute(f"DROP TABLE IF EXISTS {table}")
                     cur.execute(
-                        f"CREATE TABLE {table} ({columns_sql}, "
+                        f"CREATE TABLE IF NOT EXISTS {table} ({columns_sql}, "
                         "_loaded_at TIMESTAMPTZ DEFAULT now());"
                     )
+                    cur.execute(f"TRUNCATE {table};")
                     with open(path, "rb") as f:
                         with cur.copy(
                             f"COPY {table} ({columns_list}) "

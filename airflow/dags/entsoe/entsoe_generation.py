@@ -19,11 +19,11 @@ ZONES = {
     "FR": "10YFR-RTE------C"
 }
 COLUMNS = ["zone", "window_start", "psr_type", "direction",
-           "period_start", "resolution", "position", "quantity", "unit"]
+           "period_start", "period_end", "resolution", "position", "quantity", "unit"]
 
 @dag(
     dag_id="entsoe_actual_generation",
-    schedule="@daily",
+    schedule="0 12 * * *",
     start_date=datetime(2026, 12, 20, tzinfo=timezone.utc),
     catchup=False,
     tags=["entsoe", "raw"],
@@ -54,6 +54,9 @@ def entsoe_actual_generation():
             raise RuntimeError(
                 f"ENTSO-E API error {response.status_code} for {zone} {start}"
             ) from None
+        # "No data" comes with HTTP 200: fail here so that the retry requests it again
+        if b"Acknowledgement_MarketDocument" in response.content:
+            raise RuntimeError(f"ENTSO-E returned no data for {zone} {start}")
         # save response.content in TMP_DIR / f"{zone}_{start}.xml"
         TMP_DIR.mkdir(parents=True, exist_ok=True)
         path = TMP_DIR / f"{zone}_{start}.xml"
@@ -82,13 +85,14 @@ def entsoe_actual_generation():
             for period in ts.findall("ns:Period", NS):
                 # period_start (timeInterval/start) and resolution
                 period_start = period.find('ns:timeInterval/ns:start', NS).text
+                period_end = period.find('ns:timeInterval/ns:end', NS).text
                 resolution = period.find('ns:resolution', NS).text
                 for point in period.findall("ns:Point", NS):
                     # position and quantity, append the row
                     position = point.find('ns:position', NS).text
                     quantity = point.find('ns:quantity', NS).text
                     rows.append((zone, window_start, psr_type, direction,
-                                  period_start, resolution, position, quantity, unit))
+                                  period_start, period_end, resolution, position, quantity, unit))
 
         columns_sql = ", ".join(f'"{c}" TEXT' for c in COLUMNS)
         columns_list = ", ".join(f'"{c}"' for c in COLUMNS)

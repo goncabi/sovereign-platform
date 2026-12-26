@@ -39,7 +39,7 @@ models:
               config:
                 severity: warn
   - name: stg_eurostat__isoc_cicce_use
-    description: "Net electricity generation by country, fuel, unit and month (Eurostat nrg_cb_pem)."
+    description: "Enterprise use of cloud services by country, size class, industry, indicator, unit and year (Eurostat isoc_cicce_use)."
     columns:
       - name: country_code
         data_tests:

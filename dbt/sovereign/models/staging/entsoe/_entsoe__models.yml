@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_entsoe__actual_generation
+    description: "Actual generation per production type by country, direction and time interval, in MW (ENTSO-E A75)."
+    columns:
+      - name: country_code
+        data_tests:
+          - not_null
+      - name: production_type_code
+        data_tests:
+          - not_null
+      - name: direction
+        data_tests:
+          - not_null
+      - name: measured_at
+        data_tests:
+          - not_null
+      - name: period_end
+        data_tests:
+          - not_null
+      - name: quantity_mw
+        data_tests:
+          - not_null

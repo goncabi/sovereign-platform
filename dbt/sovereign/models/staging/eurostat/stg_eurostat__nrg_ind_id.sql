@@ -10,8 +10,8 @@ renamed as (
         geo                                                 as country_code,
         siec                                                as fuel_code,
         cast(nullif(trim(time_period), '') as integer)      as year,
-        cast(nullif(trim(obs_value), '') as numeric)          as obs_value,
-        nullif(trim(obs_flag), '')                         as obs_flag,
+        cast(nullif(trim(obs_value), '') as numeric)        as obs_value,
+        nullif(trim(obs_flag), '')                          as obs_flag,
         _loaded_at
 
     from source

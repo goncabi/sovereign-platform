@@ -32,13 +32,20 @@ COLUMNS = ["zone", "window_start", "psr_type", "direction",
 def entsoe_actual_generation():
 
     @task
-    def extract(zone: str, data_interval_start=None, data_interval_end=None) -> str:
-        # format start and nd as 'YYYYMMDDHHMM'
-        end_dt = data_interval_end.replace(hour=0, minute=0, second=0, microsecond=0)
-        start_dt = end_dt - timedelta(days=1)
+    def extract(zone: str, days_back: int, data_interval_start=None, data_interval_end=None) -> str:
+        # ENTSO-E publishes some series more than a day late,
+        # so each run requests the last few days again (see days_back below).
+
+        # Start of the run day (00:00 UTC)
+        midnight = data_interval_end.replace(hour=0, minute=0, second=0, microsecond=0)
+        # Requested day: from start_dt to end_dt, midnight to midnight
+        start_dt = midnight - timedelta(days=days_back)
+        end_dt = start_dt + timedelta(days=1)
+
+        # Date format required by the API: YYYYMMDDHHMM
         start = start_dt.strftime("%Y%m%d%H%M")
         end = end_dt.strftime("%Y%m%d%H%M")
-        # params dictionary as in curl (los mismos que en el curl),
+        # params dictionary as in curl
         params = {
             "securityToken": Variable.get("entsoe_api_token"),
             "documentType": "A75",
@@ -111,7 +118,6 @@ def entsoe_actual_generation():
                     f"DELETE FROM {table} WHERE zone = %s AND window_start = %s",
                     (zone, window_start)
                 )
-                # TODO 4: cur.executemany("INSERT INTO ... (col1, ..., col9) VALUES (%s, ..., %s)", rows)
                 placeholders = ", ".join(["%s"] * len(COLUMNS))
                 cur.executemany(
                     f"INSERT INTO {table} ({columns_list}) VALUES ({placeholders})",
@@ -127,7 +133,8 @@ def entsoe_actual_generation():
         print(f"{zone}: {len(rows)} rows loaded")
         return len(rows)
 
-    paths = extract.expand(zone=list(ZONES.keys()))
+    # One task per zone and day: 4 zones x 3 days = 12
+    paths = extract.expand(zone=list(ZONES.keys()), days_back=[1, 2, 3])
     load.expand(path=paths)
 
 entsoe_actual_generation()

@@ -19,3 +19,24 @@ models:
       - name: import_dependency_pct
         data_tests:
           - not_null
+  - name: mart_cloud_adoption
+    description: "Share of enterprises (%) using paid cloud services by country, service, size class and year. Excludes agriculture, mining and the financial sector. Does not identify the provider. Source: Eurostat isoc_cicce_use."
+    columns:
+      - name: country_code
+        data_tests:
+          - not_null
+      - name: is_aggregate
+        data_tests:
+          - not_null
+      - name: service_name
+        data_tests:
+          - not_null
+      - name: size_class_name
+        data_tests:
+          - not_null
+      - name: year
+        data_tests:
+          - not_null
+      - name: enterprises_pct
+        data_tests:
+          - not_null

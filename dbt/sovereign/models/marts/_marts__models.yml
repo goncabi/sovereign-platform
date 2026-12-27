@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: mart_energy_import_dependency
+    description: "Energy import dependency (%) by country, fuel and year. Negative values: net exporters. Source: Eurostat nrg_ind_id."
+    columns:
+      - name: country_code
+        data_tests:
+          - not_null
+      - name: is_aggregate
+        data_tests:
+          - not_null
+      - name: fuel_name
+        data_tests:
+          - not_null
+      - name: year
+        data_tests:
+          - not_null
+      - name: import_dependency_pct
+        data_tests:
+          - not_null

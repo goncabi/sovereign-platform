@@ -8,6 +8,8 @@ import xml.etree.ElementTree as ET
 
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 
+from common.alerts import notify_failure
+
 NS = {"ns": "urn:iec62325.351:tc57wg16:451-6:generationloaddocument:3:0"}
 BASE_URL = "https://web-api.tp.entsoe.eu/api"
 TMP_DIR = Path("/tmp/entsoe")
@@ -27,7 +29,11 @@ COLUMNS = ["zone", "window_start", "psr_type", "direction",
     start_date=datetime(2026, 12, 20, tzinfo=timezone.utc),
     catchup=False,
     tags=["entsoe", "raw"],
-    default_args={"retries": 3, "retry_delay": timedelta(minutes=5)},
+    default_args={
+        "retries": 3,
+        "retry_delay": timedelta(minutes=5),
+        "on_failure_callback": notify_failure,
+    },
 )
 def entsoe_actual_generation():
 

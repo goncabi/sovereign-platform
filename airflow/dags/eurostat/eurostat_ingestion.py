@@ -6,6 +6,8 @@ import requests
 from airflow.sdk import dag, task
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 
+from common.alerts import notify_failure
+
 BASE_URL = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data"
 TMP_DIR = Path("/tmp/eurostat")
 CONN_ID = "warehouse_db"
@@ -29,6 +31,7 @@ def make_eurostat_dag(dataset: str, schedule: str):
         default_args= {
             "retries": 3,
             "retry_delay":timedelta(minutes=5),
+            "on_failure_callback": notify_failure,
         },
     )
     def eurostat_ingestion():

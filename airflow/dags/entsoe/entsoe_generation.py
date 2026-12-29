@@ -9,6 +9,11 @@ import xml.etree.ElementTree as ET
 from airflow.providers.postgres.hooks.postgres import PostgresHook
 
 from common.alerts import notify_failure
+from common.assets import entsoe_data
+
+
+from airflow.sdk import DAG, Asset
+
 
 NS = {"ns": "urn:iec62325.351:tc57wg16:451-6:generationloaddocument:3:0"}
 BASE_URL = "https://web-api.tp.entsoe.eu/api"
@@ -139,8 +144,16 @@ def entsoe_actual_generation():
         print(f"{zone}: {len(rows)} rows loaded")
         return len(rows)
 
+    @task(outlets=[entsoe_data])
+    def data_ready():
+        print(f"New data available: {entsoe_data.name}")
+
     # One task per zone and day: 4 zones x 3 days = 12
     paths = extract.expand(zone=list(ZONES.keys()), days_back=[1, 2, 3])
-    load.expand(path=paths)
+    loaded =load.expand(path=paths)
+
+
+    loaded >> data_ready()
+
 
 entsoe_actual_generation()

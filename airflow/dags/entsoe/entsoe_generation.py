@@ -35,7 +35,7 @@ COLUMNS = ["zone", "window_start", "psr_type", "direction",
     catchup=False,
     tags=["entsoe", "raw"],
     default_args={
-        "retries": 3,
+        "retries": 6,
         "retry_delay": timedelta(minutes=5),
         "on_failure_callback": notify_failure,
     },
